@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pelaku Usaha - Faiz_Fahmi_ID</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #2563eb;
+            --bg-light: #ffffff;
+            --bg-dark: #070b14;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.8s ease, color 0.8s ease;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        body.light-mode { background-color: var(--bg-light); color: #1e293b; }
+        body.dark-mode { background-color: var(--bg-dark); color: #f8fafc; }
+
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            border: 2px solid transparent;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .light-mode .input-field {
+            background-color: rgba(241, 245, 249, 0.8);
+            color: #1e293b;
+            border-color: rgba(0,0,0,0.05);
+        }
+
+        .dark-mode .input-field {
+            background-color: rgba(30, 41, 59, 0.6);
+            color: #f8fafc;
+            border-color: rgba(255,255,255,0.05);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: transparent;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .label-text {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            margin-left: 0.25rem;
+            opacity: 0.8;
+        }
+
+        .section-title {
+            position: relative;
+            padding-left: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2rem;
+            padding: 2rem;
+        }
+
+        .theme-btn {
+            backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-send {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px -5px rgba(37, 99, 235, 0.6);
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 1rem;
+            border-radius: 1rem;
+            background: rgba(37, 99, 235, 0.05);
+            transition: 0.3s;
+        }
+    </style>
+</head>
+<body class="dark-mode">
+
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="fixed top-8 right-8 z-50">
+        <button id="themeToggle" class="theme-btn p-4 rounded-2xl bg-white/20 dark:bg-slate-800/40 shadow-2xl active:scale-90">
+            <span id="themeIcon" class="text-xl">☀️</span>
+        </button>
+    </div>
+
+    <main class="flex flex-col items-center justify-center py-16 px-4 md:px-8">
+        
+        <header class="text-center mb-16 max-w-4xl w-full">
+            <h1 class="text-4xl md:text-7xl font-extrabold tracking-tighter mb-4">
+                Portal Data Usaha
+            </h1>
+            <div class="flex flex-col items-center">
+                <span class="text-blue-500 font-black tracking-[0.4em] text-sm md:text-lg uppercase">
+                    Faiz_Fahmi_ID
+                </span>
+                <span class="opacity-40 text-[10px] font-bold uppercase mt-2 tracking-[0.5em]">Global Standard System</span>
+            </div>
+        </header>
+
+        <div class="max-w-5xl w-full glass-card shadow-2xl">
+            <form id="nibForm" onsubmit="return false;" class="grid grid-cols-1 gap-12">
+                
+                <!-- PROFIL -->
+                <div class="space-y-8">
+                    <h2 class="section-title text-2xl uppercase">Profil Pemilik</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="md:col-span-2">
+                            <label class="label-text">Nama Lengkap Pemilik Usaha</label>
+                            <input type="text" id="nama_pemilik" required class="input-field" placeholder="Contoh: Budi Santoso">
+                        </div>
+                        <div>
+                            <label class="label-text">Nomor Induk Kependudukan (NIK) - Opsional</label>
+                            <input type="text" id="nik" class="input-field" placeholder="16 Digit NIK">
+                        </div>
+                        <div>
+                            <label class="label-text">Nomor WhatsApp Aktif</label>
+                            <input type="tel" id="wa_user" required class="input-field" placeholder="08xxxxxxxxxx">
+                        </div>
+                        <div>
+                            <label class="label-text">Alamat Email</label>
+                            <input type="email" id="email" required class="input-field" placeholder="nama@email.com">
+                        </div>
+                        <div>
+                            <label class="label-text">Password Akun OSS (Opsional)</label>
+                            <input type="text" id="password_ptsp" class="input-field" placeholder="Isi jika sudah memiliki akun">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ALAMAT -->
+                <div class="space-y-8">
+                    <h2 class="section-title text-2xl uppercase">Alamat Domisili</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="md:col-span-2">
+                            <label class="label-text">Detail Alamat (Jalan/Kampung/RT/RW)</label>
+                            <textarea id="alamat_detail" required class="input-field" rows="2" placeholder="Ketik alamat lengkap Anda"></textarea>
+                        </div>
+                        <div>
+                            <label class="label-text">Provinsi</label>
+                            <input type="text" id="provinsi" required class="input-field" placeholder="Nama Provinsi">
+                        </div>
+                        <div>
+                            <label class="label-text">Kabupaten / Kota</label>
+                            <input type="text" id="kabupaten" required class="input-field" placeholder="Nama Kabupaten/Kota">
+                        </div>
+                        <div>
+                            <label class="label-text">Kecamatan</label>
+                            <input type="text" id="kecamatan" required class="input-field" placeholder="Nama Kecamatan">
+                        </div>
+                        <div>
+                            <label class="label-text">Desa / Kelurahan</label>
+                            <input type="text" id="desa" required class="input-field" placeholder="Nama Desa/Kelurahan">
+                        </div>
+                        <div>
+                            <label class="label-text">Kode Pos</label>
+                            <input type="text" id="kodepos" required class="input-field" placeholder="5 Digit Kode Pos">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- USAHA -->
+                <div class="space-y-8">
+                    <h2 class="section-title text-2xl uppercase">Informasi Usaha</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="md:col-span-2">
+                            <label class="label-text">Nama Usaha / Merek Branding</label>
+                            <input type="text" id="nama_usaha" required class="input-field" placeholder="Contoh: Toko Berkah Jaya">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="label-text">Jenis Produk / Varian Produk (Opsional)</label>
+                            <textarea id="produk" rows="2" class="input-field" placeholder="Detail jenis produk yang dijual"></textarea>
+                        </div>
+                        <div>
+                            <label class="label-text">Dimensi Tempat Usaha (P x L meter)</label>
+                            <div class="flex items-center gap-3">
+                                <input type="number" id="panjang" placeholder="P" required class="input-field">
+                                <span class="font-bold opacity-30">×</span>
+                                <input type="number" id="lebar" placeholder="L" required class="input-field">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="label-text">Tanggal Mulai Beroperasi/Produksi</label>
+                            <input type="date" id="awal_produksi" required class="input-field">
+                        </div>
+                        <div>
+                            <label class="label-text">Jumlah Tenaga Kerja (Orang)</label>
+                            <input type="number" id="karyawan" required class="input-field" placeholder="0">
+                        </div>
+                        <div>
+                            <label class="label-text">Sumber Pembiayaan Utama</label>
+                            <select id="sumber_biaya" required class="input-field" style="appearance: auto;">
+                                <option value="Modal Sendiri">Modal Sendiri</option>
+                                <option value="Pinjaman Bank">Pinjaman Bank</option>
+                                <option value="Investor">Investor</option>
+                                <option value="Hibah / Pemerintah">Hibah / Pemerintah</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FINANSIAL -->
+                <div class="space-y-8">
+                    <h2 class="section-title text-2xl uppercase">Laporan Finansial</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="label-text">Biaya Peralatan Awal</label>
+                            <input type="text" id="biaya_alat" required class="input-field" placeholder="Rp">
+                        </div>
+                        <div>
+                            <label class="label-text">Biaya Operasional Lainnya</label>
+                            <input type="text" id="biaya_lain" required class="input-field" placeholder="Rp">
+                        </div>
+                        <div>
+                            <label class="label-text">Modal Kerja (Estimasi 3 Bulan)</label>
+                            <input type="text" id="modal_3bulan" required class="input-field" placeholder="Rp">
+                        </div>
+                        <div>
+                            <label class="label-text">Estimasi Laba per Tahun</label>
+                            <input type="text" id="laba_tahunan" required class="input-field" placeholder="Rp">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LOKASI -->
+                <div class="space-y-8">
+                    <h2 class="section-title text-2xl uppercase">Titik Lokasi</h2>
+                    <div>
+                        <label class="label-text">Koordinat Google Maps (Opsional: ((lat, long)) )</label>
+                        <input type="text" id="maps" class="input-field" placeholder="(( -6.123, 106.123 ))">
+                    </div>
+                    
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="generateDoc" class="w-6 h-6 accent-blue-600 cursor-pointer">
+                        <span class="text-sm font-bold text-blue-500">Ubah data menjadi dokumen PDF (Sesuai Standar Nasional)</span>
+                    </label>
+                </div>
+
+                <div class="pt-8 flex flex-col items-center md:items-start gap-4">
+                    <button type="button" id="submitBtn" class="btn-send w-full md:w-max px-16 py-6 rounded-3xl text-white font-extrabold text-xl shadow-2xl flex items-center justify-center gap-6">
+                        Kirim ke WhatsApp
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22 2L11 13" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // --- ANIMASI LAVA LAMP ---
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let balls = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Ball {
+            constructor() {
+                this.init();
+            }
+            init() {
+                this.radius = Math.random() * 200 + 150;
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.hue = Math.random() * 360;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.hue += 0.4;
+                if (this.x < -this.radius) this.x = canvas.width + this.radius;
+                if (this.x > canvas.width + this.radius) this.x = -this.radius;
+                if (this.y < -this.radius) this.y = canvas.height + this.radius;
+                if (this.y > canvas.height + this.radius) this.y = -this.radius;
+            }
+            draw() {
+                const isDark = document.body.classList.contains('dark-mode');
+                const alpha = isDark ? 0.15 : 0.08;
+                const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
+                g.addColorStop(0, `hsla(${this.hue}, 80%, 60%, ${alpha})`);
+                g.addColorStop(1, `hsla(${this.hue}, 80%, 60%, 0)`);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 8; i++) balls.push(new Ball());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            balls.forEach(b => {
+                b.update();
+                b.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- THEME ---
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const isDark = document.body.classList.toggle('dark-mode');
+            document.body.classList.toggle('light-mode');
+            document.getElementById('themeIcon').innerText = isDark ? '☀️' : '🌙';
+        });
+
+        // --- PDF ---
+        function generatePDF(data, dateFormatted) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(20);
+            doc.text("DATA PELAKU USAHA", 105, 20, { align: "center" });
+            doc.setFontSize(10);
+            doc.text("Dihasilkan secara digital oleh Portal Faiz_Fahmi_ID", 105, 28, { align: "center" });
+            doc.line(20, 32, 190, 32);
+
+            let y = 45;
+            const row = (l, v) => {
+                doc.setFont("helvetica", "bold");
+                doc.text(l + ":", 25, y);
+                doc.setFont("helvetica", "normal");
+                doc.text(String(v), 85, y);
+                y += 10;
+            };
+
+            doc.setFontSize(12);
+            doc.text("I. PROFIL PELAKU", 20, y); y += 10;
+            row("Nama", data.namaPemilik);
+            row("NIK", data.nik);
+            row("Email", data.email);
+            row("Pass OSS", data.pass);
+            row("WhatsApp", data.wa);
+
+            y += 5; doc.text("II. ALAMAT", 20, y); y += 10;
+            const splitAddr = doc.splitTextToSize(`${data.alamat}, ${data.desa}, ${data.kec}, ${data.kab}, ${data.prov}`, 110);
+            doc.text("Alamat Lengkap:", 25, y);
+            doc.text(splitAddr, 85, y);
+            y += (splitAddr.length * 7) + 3;
+            row("Kode Pos", data.kodepos);
+
+            y += 5; doc.text("III. INFORMASI USAHA", 20, y); y += 10;
+            row("Nama Usaha", data.namaUsaha);
+            row("Produk/Varian", data.produk);
+            row("Ukuran", `${data.p}m x ${data.l}m`);
+            row("Awal Produksi", dateFormatted);
+            row("Karyawan", `${data.karyawan} orang`);
+            row("Sumber Biaya", data.sumber);
+
+            y += 5; doc.text("IV. FINANSIAL", 20, y); y += 10;
+            row("Biaya Alat", data.alat);
+            row("Biaya Lain", data.lain);
+            row("Modal 3 Bln", data.modal);
+            row("Laba/Tahun", data.laba);
+
+            y += 5; doc.text("V. LOKASI", 20, y); y += 10;
+            row("Koordinat", data.maps);
+
+            doc.save(`Data_Usaha_${data.namaPemilik.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        // --- SUBMIT ---
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            const form = document.getElementById('nibForm');
+            if (!form.checkValidity()) { form.reportValidity(); return; }
+
+            const mapsVal = document.getElementById('maps').value.trim();
+            if (mapsVal !== "" && (!mapsVal.startsWith("((") || !mapsVal.endsWith("))"))) {
+                alert("Format Koordinat jika diisi wajib diawali (( dan diakhiri ))"); return;
+            }
+
+            const rawDate = document.getElementById('awal_produksi').value;
+            const dateObj = new Date(rawDate);
+            const formattedDate = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            const data = {
+                namaPemilik: document.getElementById('nama_pemilik').value,
+                nik: document.getElementById('nik').value || '-',
+                wa: document.getElementById('wa_user').value,
+                email: document.getElementById('email').value,
+                pass: document.getElementById('password_ptsp').value || '-',
+                alamat: document.getElementById('alamat_detail').value,
+                prov: document.getElementById('provinsi').value,
+                kab: document.getElementById('kabupaten').value,
+                kec: document.getElementById('kecamatan').value,
+                desa: document.getElementById('desa').value,
+                kodepos: document.getElementById('kodepos').value,
+                namaUsaha: document.getElementById('nama_usaha').value,
+                produk: document.getElementById('produk').value || '-',
+                p: document.getElementById('panjang').value,
+                l: document.getElementById('lebar').value,
+                karyawan: document.getElementById('karyawan').value,
+                sumber: document.getElementById('sumber_biaya').value,
+                alat: document.getElementById('biaya_alat').value,
+                lain: document.getElementById('biaya_lain').value,
+                modal: document.getElementById('modal_3bulan').value,
+                laba: document.getElementById('laba_tahunan').value,
+                maps: mapsVal || '-'
+            };
+
+            if (document.getElementById('generateDoc').checked) {
+                generatePDF(data, formattedDate);
+            }
+
+            let msg = "*DATA PELAKU USAHA*\n\n";
+            msg += "*PROFIL PELAKU*\n";
+            msg += `Nama: ${data.namaPemilik}\n`;
+            msg += `NIK: ${data.nik}\n`;
+            msg += `Email: ${data.email}\n`;
+            msg += `Pass OSS: ${data.pass}\n`;
+            msg += `WA Pengirim: ${data.wa}\n\n`;
+            
+            msg += "*ALAMAT*\n";
+            msg += `${data.alamat}\n`;
+            msg += `${data.desa}, ${data.kec}, ${data.kab}, ${data.prov}\n`;
+            msg += `Kode Pos: ${data.kodepos}\n\n`;
+            
+            msg += "*INFORMASI USAHA*\n";
+            msg += `Nama Usaha: ${data.namaUsaha}\n`;
+            msg += `Jenis Produk/Varian: ${data.produk}\n`;
+            msg += `Ukuran: ${data.p}m x ${data.l}m\n`;
+            msg += `Awal Produksi: ${formattedDate}\n`;
+            msg += `Karyawan: ${data.karyawan} orang\n`;
+            msg += `Sumber Biaya: ${data.sumber}\n\n`;
+            
+            msg += "*FINANSIAL*\n";
+            msg += `Biaya Alat: ${data.alat}\n`;
+            msg += `Biaya Lain: ${data.lain}\n`;
+            msg += `Modal 3 Bln: ${data.modal}\n`;
+            msg += `Laba/Tahun (Kapasitas): ${data.laba}\n\n`;
+            
+            msg += "*LOKASI*\n";
+            msg += `Koordinat: ${data.maps}\n\n`;
+            msg += "_Portal Digital Faiz_Fahmi_ID_";
+
+            window.open(`https://wa.me/6287896650728?text=${encodeURIComponent(msg)}`, '_blank');
+        });
+    </script>
+</body>
+</html>
+
